@@ -56,9 +56,6 @@ button, .btn {
 button.primary { background: var(--pulse); border-color: var(--pulse); color: #fff; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--trace); outline-offset: 2px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg button { border: 0; border-radius: 0; min-height: 42px; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 input[type=file] { display: none; }
 .readout { display: flex; align-items: center; gap: 20px; }
 .heart { width: 64px; height: 64px; flex: none; color: var(--pulse); transition: transform 0.12s ease-out; }
@@ -94,7 +91,7 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
   <header>
     <h1>Webcam Heart Rate Monitor</h1>
     <p class="author">By <b>Lê Nguyên Bách</b> · Class 8.1 · WellSpring School · Science Fair 2026</p>
-    <p>Every heartbeat pushes a little more blood into the face, and the skin absorbs slightly more green light. The camera measures how green the forehead and cheeks are, then counts the peaks of that wave to get beats per minute. Video is processed only on this device and is never uploaded.</p>
+    <p>Every heartbeat pushes a little more blood into the face, and the skin absorbs slightly more green light. The camera measures the color of the forehead and cheeks, uses the POS method to separate the pulse from lighting changes, then counts the peaks of that wave to get beats per minute. Video is processed only on this device and is never uploaded.</p>
   </header>
 
   <div class="grid">
@@ -107,10 +104,6 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
         <button class="primary" id="btnCam" type="button">Start camera</button>
         <label class="btn" for="chonVideo" style="flex-direction:row;color:var(--ink);font-size:inherit">Record / choose video</label>
         <input type="file" id="chonVideo" accept="video/*" capture="user">
-        <span class="seg" role="group" aria-label="Method">
-          <button type="button" id="ppXanh" aria-pressed="true">Green channel</button>
-          <button type="button" id="ppPos" aria-pressed="false">POS</button>
-        </span>
       </div>
       <p class="cap">Sit still, light your face, keep hair off your forehead. The green boxes are where skin color is sampled.</p>
     </section>
@@ -176,7 +169,7 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
     <ul class="tips">
       <li>Wait about 10 seconds for the number to settle. When the FFT value is close to the main value, the reading is good.</li>
       <li>Light should fall directly on your face. Do not sit with a bright window behind you.</li>
-      <li>Flickering lights or a lot of movement: try <b>POS</b> (it uses all 3 colors to cancel lighting noise).</li>
+      <li>Avoid flickering lights and keep your head still while recording.</li>
       <li>Recording a video: use the front camera, keep the device steady (lean it on something), record 30 seconds.</li>
     </ul>
   </section>
@@ -197,7 +190,7 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
   video.muted = true; video.playsInline = true; video.setAttribute("playsinline", "");
 
   let cheDo = null;            // "cam" | "file"
-  let phuongPhap = "xanh";
+  const phuongPhap = "pos";
   let tg = [], mau = [];       // cửa sổ 10 giây
   let ghi = null;              // {t:[], rgb:[], batDau}
   let fileTg = [], fileMau = [];
@@ -380,12 +373,6 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
     $("btnGhi").disabled = true; trangThai(`Recording ${GIAY_GHI} s – follow the selected condition`);
   });
 
-  for (const [id, pp] of [["ppXanh", "xanh"], ["ppPos", "pos"]]) {
-    $(id).addEventListener("click", () => {
-      phuongPhap = pp; gan = [];
-      $("ppXanh").setAttribute("aria-pressed", pp === "xanh"); $("ppPos").setAttribute("aria-pressed", pp === "pos");
-    });
-  }
 
   // ---- bảng thí nghiệm (lưu trên trình duyệt) ----
   let lanDo = [];

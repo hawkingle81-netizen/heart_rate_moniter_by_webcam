@@ -4,7 +4,7 @@ Chạy:   python3 app_nhip_tim.py                      (Windows: python app_nhip
 Ghi số liệu thí nghiệm:
         python3 app_nhip_tim.py --ten Bill --dieu-kien chuan
 
-Phím:   R = ghi 30 giây để làm thí nghiệm     M = đổi phương pháp (xanh / pos)     Q = thoát
+Phím:   R = ghi 30 giây để làm thí nghiệm     M = đổi phương pháp (pos / xanh)     Q = thoát
 Mẹo:    ngồi yên, mặt đủ sáng, nhìn thẳng camera; chờ ~10 giây cho số ổn định.
 """
 import argparse
@@ -36,7 +36,7 @@ def doc_tham_so():
     p.add_argument("--ten", default="khach", help="tên người được đo (để ghi thí nghiệm)")
     p.add_argument("--dieu-kien", default="chuan", choices=DIEU_KIEN, help="điều kiện thí nghiệm")
     p.add_argument("--giay-ghi", type=int, default=30, help="số giây mỗi lần ghi")
-    p.add_argument("--phuong-phap", default="xanh", choices=["xanh", "pos"])
+    p.add_argument("--phuong-phap", default="pos", choices=["xanh", "pos"])
     p.add_argument("--khong-tim-mat", action="store_true", help="dùng ô giữa hình thay vì tìm mặt")
     p.add_argument("--khong-hien", action="store_true", help="không mở cửa sổ (chỉ dùng với --video)")
     return p.parse_args()

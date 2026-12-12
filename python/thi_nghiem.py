@@ -35,7 +35,7 @@ def doc_ban_ghi(ten_tep):
     return thoi_gian, rgb
 
 
-def doc_ket_qua(phuong_phap="xanh"):
+def doc_ket_qua(phuong_phap="pos"):
     """Mỗi lần đo -> dict: điều kiện, người, máy kẹp, webcam (đếm đỉnh), webcam (FFT)."""
     ket_qua = []
     with open(os.path.join(THU_MUC, "bang_ghi.csv")) as f:

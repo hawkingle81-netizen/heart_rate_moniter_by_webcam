@@ -13,15 +13,14 @@ Can an ordinary laptop or phone camera measure heart rate as accurately as a fin
 Each heartbeat pushes a little more blood into the face. Blood absorbs green light strongly, so the skin becomes very slightly darker in the green channel. The change is too small for the eye to see, but a camera can record it.
 
 1. **Find the skin**: forehead and both cheeks.
-2. **One number per frame**: the average green value of all skin pixels.
-3. **Make a signal**: 30 frames per second give 30 numbers per second.
-4. **Flip it**: more blood means less green, so the signal is multiplied by −1 to turn each beat into a peak.
-5. **Smooth** (7-frame moving average, twice): removes fast camera noise.
-6. **Remove drift** (subtract a 1-second moving average): removes slow lighting changes, so the wave oscillates around 0.
-7. **Find peaks**: points above 0, higher than the left neighbour and not lower than the right one, at least 10 frames apart (a heart cannot beat faster than 180 bpm).
-8. **Heart rate**: take the intervals between peaks, drop the ones far from the median, average the rest, and convert to beats per minute.
+2. **Three numbers per frame**: the average red, green and blue values of all skin pixels. 30 frames per second give a signal for each color.
+3. **POS method** (Plane-Orthogonal-to-Skin, Wang et al., 2017): in each 1.6-second window, divide every color by its own average, then combine them so that changes in lighting brightness cancel out and the tiny color change caused by blood remains. This is much more stable than using the green color alone.
+4. **Smooth** (7-frame moving average, twice): removes fast camera noise.
+5. **Remove drift** (subtract a 1-second moving average): removes slow changes, so the wave oscillates around 0.
+6. **Find peaks**: points above 0, higher than the left neighbour and not lower than the right one, at least 10 frames apart (a heart cannot beat faster than 180 bpm).
+7. **Heart rate**: take the intervals between peaks, drop the ones far from the median, average the rest, and convert to beats per minute.
 
-An FFT estimate is shown as a cross-check. The **POS** method (Wang et al., 2017) is offered as an alternative that uses all three colors.
+An FFT estimate is shown as a cross-check.
 
 ## Experiment
 
