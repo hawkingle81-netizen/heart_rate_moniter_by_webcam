@@ -44,6 +44,22 @@ header p { margin: 4px 0 0; color: var(--muted); max-width: 65ch; }
 header p.author { color: var(--ink); margin-top: 2px; }
 .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; }
 @media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.cam-bpm { position: absolute; top: 10px; left: 10px; display: none; align-items: baseline; gap: 6px; padding: 4px 12px;
+  border-radius: 8px; background: rgba(0, 0, 0, 0.62); color: #fff; font-family: var(--font-num); pointer-events: none; }
+.cam-bpm b { font-size: 2rem; font-weight: 600; line-height: 1.1; color: #ff7a8a; }
+.cam-bpm span { font-size: 0.8rem; opacity: 0.85; }
+@media (max-width: 820px) {
+  .cam { max-height: 52vh; max-height: 52svh; margin-inline: auto; }
+  .cam-bpm { display: flex; }
+  .controls > * { flex: 1 1 auto; justify-content: center; text-align: center; }
+  header p { font-size: 0.9rem; }
+}
+@media (max-width: 480px) {
+  body { font-size: 14px; }
+  .bpm { font-size: 3.4rem; }
+  .heart { width: 52px; height: 52px; }
+  header h1 { font-size: 1.3rem; }
+}
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
 .cam { position: relative; background: #000; border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 3; max-width: 100%; }
 .cam canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
@@ -74,7 +90,7 @@ h2 { font-size: 1.1rem; margin: 0 0 8px; }
 .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
 label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
 select, input[type=text], input[type=number] {
-  font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; min-height: 44px; width: 100%;
+  font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; min-height: 44px; width: 100%;
 }
 .tbl { overflow-x: auto; margin-top: 12px; }
 table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
@@ -98,6 +114,7 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
     <section class="panel" aria-label="Camera">
       <div class="cam">
         <canvas id="khung" width="640" height="480"></canvas>
+        <div class="cam-bpm" id="camBpm" hidden aria-hidden="true"><b id="camBpmSo">--</b><span>bpm</span></div>
         <div class="hint" id="goiY"><div>Tap <b>&nbsp;Start camera&nbsp;</b> and place your face inside the oval.<br>Or record a 30-second selfie video and choose the file.</div></div>
       </div>
       <div class="controls">
@@ -295,9 +312,17 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
   function vong() {
     if (!cheDo) return;
+    const t0 = performance.now();
     const chay = (now, meta) => {
       if (!cheDo) return;
-      if (video.readyState >= 2 && !video.paused) xuLyKhung(meta && meta.mediaTime != null ? meta.mediaTime : video.currentTime);
+      if (video.readyState >= 2 && !video.paused) {
+        // Camera: dùng đồng hồ hệ thống. iPad/iPhone (Safari và Chrome trên iOS) không tăng mediaTime với camera trực tiếp.
+        // Video file: dùng thời gian của video.
+        const t = cheDo === "cam"
+          ? ((typeof now === "number" ? now : performance.now()) - t0) / 1000
+          : (meta && meta.mediaTime > 0 ? meta.mediaTime : video.currentTime);
+        xuLyKhung(t);
+      }
       if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(chay); else requestAnimationFrame(() => chay());
     };
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(chay); else requestAnimationFrame(() => chay());
@@ -322,7 +347,7 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false });
       video.srcObject = s; await video.play();
-      cheDo = "cam"; chinhKichThuoc(); $("goiY").hidden = true;
+      cheDo = "cam"; chinhKichThuoc(); $("goiY").hidden = true; $("camBpm").hidden = false;
       $("btnCam").textContent = "Stop camera"; $("btnGhi").disabled = false;
       trangThai("Place your face inside the oval and sit still"); vong();
     } catch (e) {
@@ -338,7 +363,7 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
     try {
       await video.play();
     } catch (e) { trangThai("Cannot play this video. Try recording again with the front camera.", true); return; }
-    cheDo = "file"; chinhKichThuoc(); $("goiY").hidden = true;
+    cheDo = "file"; chinhKichThuoc(); $("goiY").hidden = true; $("camBpm").hidden = false;
     trangThai("Analyzing video…"); vong();
   });
 
@@ -419,6 +444,10 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
     try { await navigator.clipboard.writeText(chu); trangThai("Table copied – paste it into Google Sheets.", false, 5); }
     catch (e) { trangThai("This device does not allow automatic copying.", true, 5); }
   });
+
+  // số nhịp nổi trên hình camera (màn hình hẹp)
+  new MutationObserver(() => { $("camBpmSo").textContent = $("soNhip").textContent; })
+    .observe($("soNhip"), { childList: true, characterData: true, subtree: true });
 
   veBang(); veSong(null, []);
   addEventListener("resize", () => veSong(null, []));
