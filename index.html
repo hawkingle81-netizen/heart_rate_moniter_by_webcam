@@ -222,7 +222,8 @@ td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
     const el = $("trangThai"); el.textContent = chu; el.classList.toggle("warn", !!canhBao); }
 
   function hopMat(W, H) {
-    const w = Math.min(0.42 * W, 0.62 * H), h = w * 1.25;
+    // Khung bầu dục cao 72% hình, nhưng không rộng quá 72% chiều ngang (điện thoại quay dọc).
+    const h = Math.min(0.72 * H, 0.72 * W * 1.25), w = h / 1.25;
     return { x: (W - w) / 2, y: H * 0.47 - h / 2, w, h };
   }
   function vungDa(b) {
